@@ -1,32 +1,29 @@
 # My Student Desk
 
-A private student profile portal built with React, Vite, and Supabase. It is an independent student project, not an official university service.
+A personal student portal built with React, Vite, and Supabase. It is an independent student project, not an official university service.
 
-## Current first version
+## Current features
 
 - Email and password account creation and sign-in
 - Private profile with name, programme, study year, and optional phone
-- Users can view and update only their own profile, enforced by database row-level security
-- Mobile-friendly layout
+- Private course notes with editing and deletion
+- Assignment deadlines with completion tracking
+- A personal study planner with completion tracking
+- Row-level security so each user can access only their own records
+- Responsive layout for phone and desktop
 
-The portal deliberately does not ask for student ID numbers, national ID numbers, dates of birth, or passwords beyond the sign-in password managed by Supabase Auth.
+The portal does not ask for student ID numbers, national ID numbers, or dates of birth. Supabase Auth manages account passwords.
 
 ## Set up the database
 
-1. Create a new Supabase project for this portal. Keep it separate from Karatina Loop.
-2. In the new project, open **SQL Editor** and run `schema.sql`.
-3. In **Project Settings → API**, copy the Project URL and the **publishable key**. Never use a secret or service-role key in this website.
-4. Copy `.env.example` to `.env.local` and add the values:
-
-   ```env
-   VITE_SUPABASE_URL=https://your-project-ref.supabase.co
-   VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
-   ```
-
-5. In Supabase **Authentication → URL Configuration**, set the site URL to the deployed site URL later. Add `http://localhost:5173/**` to allowed redirect URLs while developing.
+1. Create a Supabase project for this portal. Keep it separate from Karatina Loop.
+2. For a fresh project, run `schema.sql` in the SQL Editor. It creates the profile and study tools tables with row-level security. For an existing profile-only project, run `study-tools-migration.sql`.
+3. In **Project Settings → API**, use the Project URL and publishable key. Never use a secret or service-role key in the website.
+4. Copy `.env.example` to `.env.local` and set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`.
+5. In **Authentication → URL Configuration**, set the site URL to `https://my-student-desk.pages.dev`. The local development redirect `http://localhost:5173/**` can also be added.
 
 ## Run locally
 
-Install dependencies with `npm install`, then run `npm run dev` and open the local URL Vite prints. To publish, push this folder to its own GitHub repository and connect that repository to Cloudflare Pages. Set the two `VITE_SUPABASE_*` variables in the Cloudflare Pages build settings.
+Install dependencies with `npm install`, then run `npm run dev` and open the local URL Vite prints. Cloudflare Pages builds the public site from the GitHub `main` branch with `npm run build` and output directory `dist`.
 
-Do not commit `.env.local`. The publishable key is intended for browser use; database row-level security protects profile rows.
+Do not commit `.env.local`. The browser publishable key is intended for client use; row-level security protects the private records.

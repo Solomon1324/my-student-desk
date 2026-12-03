@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { isSupabaseConfigured, supabase } from './supabase.js'
+import StudyTools from './StudyTools.jsx'
 
 const emptyProfile = { full_name: '', program: '', year_of_study: '', phone: '' }
 
@@ -79,6 +80,7 @@ function AuthPanel({ onSignedIn }) {
 
 function ProfilePortal({ user, onSignOut }) {
   const [profile, setProfile] = useState({ ...emptyProfile })
+  const [section, setSection] = useState('profile')
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [notice, setNotice] = useState('')
@@ -124,8 +126,8 @@ function ProfilePortal({ user, onSignOut }) {
   return <main className="portal-shell">
     <header className="portal-top"><Brand /><div className="account-chip"><span className="avatar">{(profile.full_name || user.email || 'S').slice(0, 1).toUpperCase()}</span><span className="account-email">{user.email}</span><button className="quiet-button" onClick={onSignOut}>Sign out</button></div></header>
     <div className="portal-grid">
-      <aside className="side-panel"><div className="profile-badge"><span className="avatar large">{(profile.full_name || user.email || 'S').slice(0, 1).toUpperCase()}</span><div><b>{profile.full_name || 'Your profile'}</b><span>Personal student space</span></div></div><nav className="side-nav" aria-label="Portal navigation"><a className="selected" href="#profile"><Icon name="user" /> My profile</a><span className="nav-coming"><Icon name="book" /> Study records <small>COMING NEXT</small></span></nav><div className="privacy-card"><Icon name="lock" size={18} /><b>Your information stays yours</b><p>Your profile is saved to your account and is visible only when you sign in.</p></div><p className="independent-note">An independent student project · Not an official university service</p></aside>
-      <section className="profile-main" id="profile"><div className="welcome-row"><div><div className="eyebrow"><span className="eyebrow-dot" /> YOUR PERSONAL PORTAL</div><h1>Make this space yours.</h1><p>Add the details you want to keep together. You can change them whenever you like.</p></div><div className="welcome-mark"><Icon name="leaf" size={29} /></div></div>
+      <aside className="side-panel"><div className="profile-badge"><span className="avatar large">{(profile.full_name || user.email || 'S').slice(0, 1).toUpperCase()}</span><div><b>{profile.full_name || 'Your profile'}</b><span>Personal student space</span></div></div><nav className="side-nav" aria-label="Portal navigation"><a className={section === 'profile' ? 'selected' : ''} href="#profile" onClick={() => setSection('profile')}><Icon name="user" /> My profile</a><a className={section === 'study' ? 'selected' : ''} href="#study-tools" onClick={() => setSection('study')}><Icon name="book" /> Study tools</a></nav><div className="privacy-card"><Icon name="lock" size={18} /><b>Your information stays yours</b><p>Your profile is saved to your account and is visible only when you sign in.</p></div><p className="independent-note">An independent student project · Not an official university service</p></aside>
+      <section className="profile-main" id={section === 'profile' ? 'profile' : 'study-tools'}>{section === 'profile' ? <><div className="welcome-row"><div><div className="eyebrow"><span className="eyebrow-dot" /> YOUR PERSONAL PORTAL</div><h1>Make this space yours.</h1><p>Add the details you want to keep together. You can change them whenever you like.</p></div><div className="welcome-mark"><Icon name="leaf" size={29} /></div></div>
         <form className="profile-card" onSubmit={saveProfile}><div className="card-heading"><div><h2>Student profile</h2><p>Only the details you enter here are saved.</p></div><span className="private-pill"><Icon name="lock" size={14} /> PRIVATE</span></div><div className="form-grid">
           <label className="field"><span>Full name</span><input className="plain-input" required maxLength={100} value={profile.full_name} onChange={e => change('full_name', e.target.value)} placeholder="Your name" /></label>
           <label className="field"><span>Email address</span><input className="plain-input readonly" readOnly value={user.email || ''} /><small>Connected to your sign-in account</small></label>
@@ -133,7 +135,7 @@ function ProfilePortal({ user, onSignOut }) {
           <label className="field"><span>Year of study</span><select className="plain-input" value={profile.year_of_study} onChange={e => change('year_of_study', e.target.value)}><option value="">Choose year (optional)</option>{[1,2,3,4,5,6,7,8].map(year => <option key={year} value={year}>Year {year}</option>)}</select></label>
           <label className="field"><span>Phone number <em>optional</em></span><input className="plain-input" type="tel" autoComplete="tel" maxLength={32} value={profile.phone} onChange={e => change('phone', e.target.value)} placeholder="Add only if useful to you" /></label>
         </div>{error && <p className="form-message error" role="alert">{error}</p>}{notice && <p className="form-message success" role="status"><Icon name="check" size={16} /> {notice}</p>}<div className="form-actions"><p>You control which optional details you add.</p><button className="primary-button" disabled={saving}>{saving ? 'Saving…' : 'Save profile'} <Icon name="arrow" size={18} /></button></div></form>
-        <div className="next-step-card"><span className="next-icon"><Icon name="book" /></span><div><b>Your study tools can live here next</b><p>We can add private course notes, assignment deadlines, and a personal study planner after your profile is working.</p></div><span className="next-label">NEXT</span></div>
+      </> : <StudyTools user={user} />}
       </section>
     </div>
   </main>
